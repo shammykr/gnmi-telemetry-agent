@@ -27,9 +27,9 @@ OpenTelemetry Collector, the way a switch OS streams telemetry to collectors.
 ```
                          ┌──────────────────────── agent ─────────────────────────┐
                          │                                                        │
-  Linux kernel  netlink  │  ┌───────────┐  heartbeat  ┌──────────┐               │
-  (veth, dummy, ───────────▶│ collector │────────────▶│ watchdog │──▶ /healthz   │ :8080
-   eth, ...)  RTM_GETLINK│  └─────┬─────┘  restart    └──────────┘               │
+  Linux kernel  netlink  │  ┌───────────┐  heartbeat  ┌──────────┐                │
+  (veth, dummy, ───────────▶│ collector │────────────▶│ watchdog │──▶ /healthz    │ :8080
+   eth, ...)  RTM_GETLINK│  └─────┬─────┘  restart    └──────────┘                │
                          │        │ snapshot                                      │
                          │        ▼                                               │
                          │  ┌───────────┐   ┌────────────────────┐                │
