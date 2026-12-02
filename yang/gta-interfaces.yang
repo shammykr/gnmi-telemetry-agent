@@ -1,0 +1,79 @@
+module gta-interfaces {
+  yang-version 1.1;
+  namespace "urn:shammykr:gta-interfaces";
+  prefix gta-if;
+
+  organization "gnmi-telemetry-agent";
+  contact "https://github.com/shammykr/gnmi-telemetry-agent";
+  description
+    "A small OpenConfig-style model of Linux network interfaces.
+     Only operational state is modelled: the agent is read-only.
+     Paths follow openconfig-interfaces naming, e.g.
+     /interfaces/interface[name=eth0]/state/counters/in-octets.";
+
+  revision 2026-12-01 {
+    description "Initial revision.";
+  }
+
+  typedef counter64 {
+    type uint64;
+    description "Monotonically increasing counter (wraps at 2^64).";
+  }
+
+  typedef oper-status-type {
+    type enumeration {
+      enum UP;
+      enum DOWN;
+      enum TESTING;
+      enum UNKNOWN;
+      enum DORMANT;
+      enum NOT_PRESENT;
+      enum LOWER_LAYER_DOWN;
+    }
+    description "Operational state, as in RFC 2863 / openconfig-interfaces.";
+  }
+
+  grouping interface-counters {
+    container counters {
+      config false;
+      description "Packet and byte counters read from the kernel via netlink (IFLA_STATS64).";
+      leaf in-octets     { type counter64; description "rx_bytes"; }
+      leaf in-pkts       { type counter64; description "rx_packets"; }
+      leaf in-errors     { type counter64; description "rx_errors"; }
+      leaf in-discards   { type counter64; description "rx_dropped"; }
+      leaf out-octets    { type counter64; description "tx_bytes"; }
+      leaf out-pkts      { type counter64; description "tx_packets"; }
+      leaf out-errors    { type counter64; description "tx_errors"; }
+      leaf out-discards  { type counter64; description "tx_dropped"; }
+    }
+  }
+
+  grouping interface-state {
+    container state {
+      config false;
+      leaf name   { type string; description "Kernel interface name."; }
+      leaf ifindex { type uint32; description "Kernel interface index."; }
+      leaf mtu    { type uint16; description "Interface MTU."; }
+      leaf admin-status {
+        type enumeration { enum UP; enum DOWN; enum TESTING; }
+        description "Administrative state (IFF_UP).";
+      }
+      leaf oper-status {
+        type oper-status-type;
+        description "Operational state (IFLA_OPERSTATE).";
+      }
+      uses interface-counters;
+    }
+  }
+
+  container interfaces {
+    description "Top-level container for interfaces.";
+    list interface {
+      key "name";
+      config false;
+      description "One entry per kernel network interface.";
+      leaf name { type string; description "References state/name."; }
+      uses interface-state;
+    }
+  }
+}
