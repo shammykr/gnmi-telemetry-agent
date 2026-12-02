@@ -18,8 +18,12 @@ type leaf struct {
 	get      func(*state.Interface) *gpb.TypedValue
 }
 
-func u64(v uint64) *gpb.TypedValue { return &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: v}} }
-func str(v string) *gpb.TypedValue { return &gpb.TypedValue{Value: &gpb.TypedValue_StringVal{StringVal: v}} }
+func u64(v uint64) *gpb.TypedValue {
+	return &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: v}}
+}
+func str(v string) *gpb.TypedValue {
+	return &gpb.TypedValue{Value: &gpb.TypedValue_StringVal{StringVal: v}}
+}
 
 // leaves is the agent's path table. CheckSchema verifies at startup that
 // every entry exists in the Yang module, so the two cannot drift apart.

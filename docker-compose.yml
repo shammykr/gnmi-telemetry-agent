@@ -5,10 +5,16 @@ services:
       - agent
       - -include=^(veth|dummy)
       - -otlp-endpoint=otel-collector:4317
+      - -debug-faults          # demo only: lets you trigger the watchdog
     cap_add: [NET_ADMIN]      # to create the demo veth/dummy interfaces
     ports:
       - "${GNMI_PORT:-9339}:9339"           # gNMI
       - "${HEALTH_PORT:-8080}:8080"           # /healthz
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
     depends_on: [otel-collector]
     restart: unless-stopped
 
