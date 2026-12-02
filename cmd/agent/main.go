@@ -17,6 +17,7 @@ import (
 
 	"github.com/shammykr/gnmi-telemetry-agent/internal/collector"
 	"github.com/shammykr/gnmi-telemetry-agent/internal/gnmiserver"
+	"github.com/shammykr/gnmi-telemetry-agent/internal/otlpexport"
 	"github.com/shammykr/gnmi-telemetry-agent/internal/schema"
 	"github.com/shammykr/gnmi-telemetry-agent/internal/state"
 )
@@ -26,6 +27,8 @@ func main() {
 		gnmiAddr = flag.String("gnmi-addr", ":9339", "gNMI listen address")
 		interval = flag.Duration("poll-interval", time.Second, "netlink poll interval")
 		include  = flag.String("include", "", "regexp of interface names to export (default: all)")
+		otlpAddr = flag.String("otlp-endpoint", "", "OTLP/gRPC collector endpoint, e.g. otel-collector:4317 (empty = disabled)")
+		otlpIv   = flag.Duration("otlp-interval", 5*time.Second, "OTLP export interval")
 	)
 	flag.Parse()
 
@@ -47,6 +50,15 @@ func main() {
 		col.Include = regexp.MustCompile(*include)
 	}
 	go col.Run(ctx, func() {})
+
+	if *otlpAddr != "" {
+		shutdown, err := otlpexport.Start(ctx, otlpexport.Config{Endpoint: *otlpAddr, Interval: *otlpIv, Store: st})
+		if err != nil {
+			log.Fatalf("otlp: %v", err)
+		}
+		defer shutdown(context.Background())
+		log.Printf("exporting OTLP metrics to %s every %v", *otlpAddr, *otlpIv)
+	}
 
 	srv, err := gnmiserver.New(st, sc)
 	if err != nil {
